@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:work_meter_task/global/shared_preference.dart';
+import 'package:work_meter_task/global/user_data.dart';
 import 'package:work_meter_task/routes/app_routes.dart';
 import 'package:work_meter_task/utils/constants/color_constants.dart';
 
@@ -16,7 +18,7 @@ class HomeController extends GetxController {
   RxString workTypeError = ''.obs;
   RxBool isCheckedIn = false.obs;
   RxString animatedText = "".obs;
-  String fullText = "Hey Jose";
+  // String fullText = "Hey Jose";
   RxInt workingSeconds = 0.obs;
   Timer? _timer;
 
@@ -40,8 +42,9 @@ class HomeController extends GetxController {
   }
 
   void animateText() async {
-    for (int i = 0; i <= fullText.length; i++) {
-      animatedText.value = fullText.substring(0, i);
+    String filenames =" $firstName $lastName";
+    for (int i = 0; i <= filenames.length; i++) {
+      animatedText.value = filenames.substring(0, i);
       await Future.delayed(const Duration(milliseconds: 300));
     }
   }
@@ -83,12 +86,19 @@ class HomeController extends GetxController {
     }
   }
 
-  void checkOut() async {
+  checkOut()async{
+    stopWorkingHours();
+    isCheckedIn.value = false;
+    Get.back();
+  }
+
+  void logout() async {
     try {
       isLoading.value = true;
       await Future.delayed(const Duration(seconds: 2));
       stopWorkingHours();
       isCheckedIn.value = false;
+      CommonFunction.addDataToSharedPreferences('Logout', 'logout');
       Get.offAllNamed(AppRoute.login);
       Get.snackbar(
         'Success',
@@ -120,6 +130,7 @@ class HomeController extends GetxController {
 
   void stopWorkingHours() {
     _timer?.cancel();
+    workingSeconds.value = 0;
   }
 
   String get formattedWorkingTime {

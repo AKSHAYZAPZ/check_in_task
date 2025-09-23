@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:work_meter_task/global/user_data.dart';
 import 'package:work_meter_task/global/widgets/app_buttons.dart';
 import 'package:work_meter_task/modules/home/controller/home_controller.dart';
 import 'package:work_meter_task/utils/constants/color_constants.dart';
@@ -44,7 +45,13 @@ class HomeScreen extends StatelessWidget {
                           GestureDetector(
                             onTap: () {
                               Get.dialog(
-                                CheckoutDialog(),
+                                CheckoutDialog(
+                                  title: 'Logout',
+                                  subTitle: 'Are you sure you want to Logout?',
+                                  action: () {
+                                    homeController.logout();
+                                  },
+                                ),
                                 barrierDismissible: false,
                               );
                             },
@@ -84,8 +91,8 @@ class HomeScreen extends StatelessWidget {
                           CircleAvatar(
                             backgroundColor: ColorConstants.white,
                             radius: 20,
-                            backgroundImage: AssetImage(AssetImages.profileImg),
-                          )
+                            backgroundImage: NetworkImage(image!),
+                          ),
                         ],
                       ),
                       SizedBox(height: 25),
@@ -126,11 +133,25 @@ class HomeScreen extends StatelessWidget {
                       Obx(() {
                         if (homeController.isCheckedIn.value) {
                           return AppButton(
-                            text: " Checked-in",
-                            color: ColorConstants.green,
+                            text: " Check Out",
+                            color: ColorConstants.appRed,
+                            onTap: () {
+                              print('taped here');
+                              Get.dialog(
+                                CheckoutDialog(
+                                  title: 'Check Out',
+                                  subTitle: 'Are you sure you want to Check-out?',
+                                  action: () {
+                                    homeController.checkOut();
+                                  },
+                                ),
+                                barrierDismissible: false,
+                              );
+                            },
                           );
                         } else {
                           return AppButton(
+                            color: ColorConstants.green,
                             text: 'Manual Check-in',
                             onTap: () {
                               Get.dialog(

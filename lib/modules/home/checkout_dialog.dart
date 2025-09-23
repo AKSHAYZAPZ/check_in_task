@@ -8,7 +8,11 @@ import 'controller/home_controller.dart';
 class CheckoutDialog extends StatelessWidget {
   final HomeController homeController = Get.find<HomeController>();
 
-  CheckoutDialog({super.key});
+  CheckoutDialog({super.key, required this.title, required this.subTitle, this.action});
+
+  final String title;
+  final String subTitle;
+  final void Function()? action;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,7 @@ class CheckoutDialog extends StatelessWidget {
               ),
             ),
             Text(
-              'Check-out',
+              title,
               style: TextStyle(
                 color: ColorConstants.white,
                 fontSize: 22,
@@ -41,7 +45,7 @@ class CheckoutDialog extends StatelessWidget {
             ),
             SizedBox(height: 20),
             Text(
-              'Are you sure you want to check out?',
+              subTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: ColorConstants.white,
@@ -53,7 +57,7 @@ class CheckoutDialog extends StatelessWidget {
               return AppButton(
                 text: 'Check-out',
                 onTap: () {
-                  homeController.checkOut();
+                 action!();
                 },
                 isLoading: homeController.isLoading.value,
               );

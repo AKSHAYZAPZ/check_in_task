@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:work_meter_task/global/widgets/app_buttons.dart';
 import 'package:work_meter_task/global/widgets/app_textformfield.dart';
 import 'package:work_meter_task/modules/login/controller/login_controller.dart';
+import 'package:work_meter_task/routes/app_routes.dart';
 import 'package:work_meter_task/utils/constants/color_constants.dart';
 
 import '../../../utils/validator/validators.dart';
@@ -68,60 +68,67 @@ class LoginScreen extends StatelessWidget {
                         validator: (v) => Validators.phoneOrUsername(value: v),
                       ),
                       const SizedBox(height: 25),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Passcode',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: ColorConstants.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w300,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.65,
-                            child: PinCodeTextField(
-                              keyboardType: TextInputType.number,
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                              appContext: context,
-                              length: 4,
-                              obscureText: false,
-                              animationType: AnimationType.none,
-                              cursorColor: ColorConstants.black,
-                              validator: (value) =>
-                                  Validators.passcode(value: value),
-                              pinTheme: PinTheme(
-                                shape: PinCodeFieldShape.box,
-                                fieldHeight: 45,
-                                fieldWidth: 45,
-                                borderWidth: 1,
-                                borderRadius: BorderRadius.circular(8),
-                                activeFillColor: ColorConstants.shadowGray
-                                    .withValues(alpha: 0.5),
-                                inactiveFillColor: ColorConstants.shadowGray
-                                    .withValues(alpha: 0.5),
-                                selectedFillColor: ColorConstants.shadowGray
-                                    .withValues(alpha: 0.5),
-                                inactiveColor: ColorConstants.shadowGray,
-                                selectedColor: ColorConstants.white,
-                                activeColor: Colors.white,
+
+                      Obx(
+                      () {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Password',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: ColorConstants.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w300,
+                                ),
                               ),
-                              enableActiveFill: true,
-                              controller: TextEditingController(),
-                              onCompleted: (v) async {
-                                loginController.passCode.value = v;
-                              },
-                              onChanged: (value) {},
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                            ),
-                          ),
-                        ],
+                              const SizedBox(height: 5),
+                              TextFormField(
+                                obscureText: loginController.textVisible.value,
+                                controller: loginController.passCode,
+                                autovalidateMode:
+                                    AutovalidateMode.onUserInteraction,
+                                style: TextStyle(color: ColorConstants.white),
+                                decoration: InputDecoration(
+
+                                  suffixIcon: IconButton(onPressed: () {
+                                    loginController.visiblePass();
+                                  }, icon:  loginController.textVisible.value
+                                      ?
+                                     Icon(Icons.remove_red_eye_outlined)
+                                    : Icon(Icons.visibility_off_outlined)) ,
+
+                                  filled: true,
+                                  fillColor: ColorConstants.shadowGray.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                  hintText: 'Password',
+                                  hintStyle: TextStyle(color: ColorConstants.grey),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: ColorConstants.shadowGray,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: ColorConstants.white,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: ColorConstants.shadowGray,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  contentPadding: const EdgeInsets.all(12),
+                                ),
+                              ),
+                            ],
+                          );
+                        }
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -160,6 +167,9 @@ class LoginScreen extends StatelessWidget {
                         return AppButton(
                           text: 'Login',
                           onTap: () => loginController.login(),
+                          // onTap: () =>   Get.offAllNamed(
+                          //   AppRoute.bottomNav,
+                          // ),
                           isLoading: loginController.isLoading.value,
                         );
                       }),
@@ -168,10 +178,7 @@ class LoginScreen extends StatelessWidget {
                         child: RichText(
                           text: TextSpan(
                             text: "Don't have an account? ",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 12),
                             children: [
                               TextSpan(
                                 text: "Register",
